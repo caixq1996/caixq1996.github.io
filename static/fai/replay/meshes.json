@@ -1,0 +1,212 @@
+[
+  {
+    "name": "pelvis",
+    "black": true,
+    "vertexCount": 1428,
+    "indexCount": 5325
+  },
+  {
+    "name": "pelvis_contour_link",
+    "black": false,
+    "vertexCount": 1590,
+    "indexCount": 6174
+  },
+  {
+    "name": "left_hip_pitch_link",
+    "black": true,
+    "vertexCount": 799,
+    "indexCount": 3021
+  },
+  {
+    "name": "left_hip_roll_link",
+    "black": false,
+    "vertexCount": 1209,
+    "indexCount": 4176
+  },
+  {
+    "name": "left_hip_yaw_link",
+    "black": false,
+    "vertexCount": 1730,
+    "indexCount": 6480
+  },
+  {
+    "name": "left_knee_link",
+    "black": false,
+    "vertexCount": 2895,
+    "indexCount": 9504
+  },
+  {
+    "name": "left_ankle_pitch_link",
+    "black": false,
+    "vertexCount": 402,
+    "indexCount": 1008
+  },
+  {
+    "name": "left_ankle_roll_link",
+    "black": true,
+    "vertexCount": 1510,
+    "indexCount": 5469
+  },
+  {
+    "name": "right_hip_pitch_link",
+    "black": true,
+    "vertexCount": 800,
+    "indexCount": 3024
+  },
+  {
+    "name": "right_hip_roll_link",
+    "black": false,
+    "vertexCount": 1233,
+    "indexCount": 4176
+  },
+  {
+    "name": "right_hip_yaw_link",
+    "black": false,
+    "vertexCount": 1732,
+    "indexCount": 6480
+  },
+  {
+    "name": "right_knee_link",
+    "black": false,
+    "vertexCount": 2813,
+    "indexCount": 9483
+  },
+  {
+    "name": "right_ankle_pitch_link",
+    "black": false,
+    "vertexCount": 413,
+    "indexCount": 1008
+  },
+  {
+    "name": "right_ankle_roll_link",
+    "black": true,
+    "vertexCount": 1466,
+    "indexCount": 5472
+  },
+  {
+    "name": "waist_yaw_link",
+    "black": false,
+    "vertexCount": 1706,
+    "indexCount": 3099
+  },
+  {
+    "name": "waist_roll_link",
+    "black": false,
+    "vertexCount": 186,
+    "indexCount": 864
+  },
+  {
+    "name": "torso_link",
+    "black": false,
+    "vertexCount": 8223,
+    "indexCount": 20664
+  },
+  {
+    "name": "logo_link",
+    "black": true,
+    "vertexCount": 1526,
+    "indexCount": 3888
+  },
+  {
+    "name": "head_link",
+    "black": true,
+    "vertexCount": 2220,
+    "indexCount": 9792
+  },
+  {
+    "name": "left_shoulder_pitch_link",
+    "black": false,
+    "vertexCount": 776,
+    "indexCount": 3168
+  },
+  {
+    "name": "left_shoulder_roll_link",
+    "black": false,
+    "vertexCount": 1262,
+    "indexCount": 4752
+  },
+  {
+    "name": "left_shoulder_yaw_link",
+    "black": false,
+    "vertexCount": 1082,
+    "indexCount": 4260
+  },
+  {
+    "name": "left_elbow_link",
+    "black": false,
+    "vertexCount": 884,
+    "indexCount": 3222
+  },
+  {
+    "name": "left_wrist_roll_link",
+    "black": false,
+    "vertexCount": 489,
+    "indexCount": 1584
+  },
+  {
+    "name": "left_wrist_pitch_link",
+    "black": false,
+    "vertexCount": 429,
+    "indexCount": 1584
+  },
+  {
+    "name": "left_wrist_yaw_link",
+    "black": false,
+    "vertexCount": 535,
+    "indexCount": 2016
+  },
+  {
+    "name": "left_rubber_hand",
+    "black": true,
+    "vertexCount": 1665,
+    "indexCount": 7056
+  },
+  {
+    "name": "right_shoulder_pitch_link",
+    "black": false,
+    "vertexCount": 764,
+    "indexCount": 3168
+  },
+  {
+    "name": "right_shoulder_roll_link",
+    "black": false,
+    "vertexCount": 1266,
+    "indexCount": 4752
+  },
+  {
+    "name": "right_shoulder_yaw_link",
+    "black": false,
+    "vertexCount": 1105,
+    "indexCount": 4260
+  },
+  {
+    "name": "right_elbow_link",
+    "black": false,
+    "vertexCount": 876,
+    "indexCount": 3222
+  },
+  {
+    "name": "right_wrist_roll_link",
+    "black": false,
+    "vertexCount": 467,
+    "indexCount": 1584
+  },
+  {
+    "name": "right_wrist_pitch_link",
+    "black": false,
+    "vertexCount": 411,
+    "indexCount": 1584
+  },
+  {
+    "name": "right_wrist_yaw_link",
+    "black": false,
+    "vertexCount": 539,
+    "indexCount": 2016
+  },
+  {
+    "name": "right_rubber_hand",
+    "black": true,
+    "vertexCount": 1731,
+    "indexCount": 7056
+  }
+]
