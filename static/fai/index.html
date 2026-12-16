@@ -12,8 +12,8 @@
   <link rel="preload" as="image" href="force.webp" fetchpriority="high">
   <link rel="preload" as="font" href="fonts/plex-600.woff2" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/site-font.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="main.js" type="module"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="main.js?v=2" type="module"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -28,13 +28,13 @@
   <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
   <symbol id="waves" viewBox="0 0 36 24"><path d="M1 12h7l3-7 5 16L21 2l4 16 3-6h7"/></symbol>
 </svg>
-<a class="skip" href="#replay">Skip to the replay</a>
+<a class="skip" href="#replay">Skip to the force lab</a>
 <header>
   <div class="wrap head">
     <a class="brand" href="#overview" aria-label="FAI overview"><img src="mark.svg" width="42" height="35" alt="">FAI</a>
     <nav aria-label="Project" id="links">
       <a href="#overview" aria-current="location">Overview</a>
-      <a href="#replay">3D Replay</a>
+      <a href="#replay">Force lab</a>
       <a href="#method">Method</a>
       <a href="#results">Results</a>
     </nav>
@@ -53,7 +53,7 @@
         <h1>Force-Aware<br>Imagination<span>.</span></h1>
         <p>Humanoids learn to recover from unexpected pushes by practicing inside a world model.</p>
         <div class="actions">
-          <a href="#replay" id="launch" class="primary"><svg><use href="#play"/></svg>Watch 3D replay</a>
+          <a href="#replay" id="launch" class="primary"><svg><use href="#play"/></svg>Try the force lab</a>
           <a href="#method" class="secondary">How it works <svg><use href="#down"/></svg></a>
         </div>
       </div>
@@ -70,41 +70,100 @@
   </section>
 
   <section class="wrap block" id="replay">
-    <div class="eyebrow">01 <i></i> Simulation replay</div>
+    <div class="eyebrow">01 <i></i> Interactive force lab</div>
     <div class="split intro">
-      <h2>One push. <br>Two outcomes.</h2>
-      <p>Both policies saw the same kinds of pushes during data collection. Only FAI applied pushes inside its imagined rollouts. Watch what happens when a rear push hits the torso for 0.2 seconds.</p>
+      <h2>Push the robot.</h2>
+      <p>Apply an instant impulse or a sustained push. Silver shows the simulated robot. Cyan shows what each world model imagines over the next 32 steps.</p>
     </div>
-    <div id="player" role="group" aria-label="Synchronized simulated Unitree G1 replay">
+    <div id="player" role="group" aria-label="Interactive G1 force lab">
       <div class="playerhead">
-        <span><svg><use href="#cube"/></svg> Unitree G1 <b>/</b> <span id="format">Simulation</span></span>
-        <div id="mode" class="switch" role="group" aria-label="Camera view" hidden>
-          <button aria-pressed="true">Side</button><button aria-pressed="false">Angle</button><button aria-pressed="false">Front</button>
+        <div id="source" class="switch" role="group" aria-label="Experiment">
+          <button aria-pressed="true">Force lab</button><button aria-pressed="false">Paper replay</button>
         </div>
-        <button id="fullscreen" class="iconbtn" title="Expand replay" aria-label="Expand replay"><svg><use href="#expand"/></svg></button>
+        <div id="layer" class="switch lab-only" role="group" aria-label="Pose layers">
+          <button aria-pressed="false"><i></i>Simulator</button>
+          <button aria-pressed="true"><i></i>Overlay</button>
+          <button aria-pressed="false"><i></i>Imagination</button>
+        </div>
+        <span id="original-label" hidden>Unitree G1 &nbsp; / &nbsp; Recorded trial</span>
+        <div class="right-tools">
+          <div id="mode" class="switch" role="group" aria-label="Camera view">
+            <button aria-pressed="true">Side</button><button aria-pressed="false">Angle</button><button aria-pressed="false">Front</button>
+          </div>
+          <button id="fullscreen" class="iconbtn" title="Expand view" aria-label="Expand view"><svg><use href="#expand"/></svg></button>
+        </div>
       </div>
       <div id="stage">
         <div class="posters" aria-hidden="true"><img loading="lazy" src="replay/dr2.webp" alt=""><img loading="lazy" src="replay/fai2.webp" alt=""></div>
         <div class="stage-label left"><span>Collection only</span><small id="dr-status"></small></div>
         <div class="stage-label right"><span>FAI</span><small id="fai-status"></small></div>
         <div class="height left" hidden></div><div class="height right" hidden></div>
-        <div id="cue">Drag to rotate</div>
+        <button class="push-target left lab-only" aria-label="Apply the selected force to both policies" title="Drag to set push direction and strength"></button>
+        <button class="push-target right lab-only" aria-label="Apply the selected force to both policies" title="Drag to set push direction and strength"></button>
+        <div id="cue">Drag a robot to push · Drag the floor to rotate</div>
       </div>
       <div class="transport">
         <button id="start" class="iconbtn" aria-label="Play replay"><svg><use href="#play"/></svg></button>
         <button id="restart" class="iconbtn" aria-label="Restart replay" title="Restart"><svg><use href="#reset"/></svg></button>
         <output id="time" for="scrub">+0.10 s</output>
         <div class="scrubber">
-          <div class="track"><i></i><b></b></div>
+          <div class="track"><i></i><b></b><em></em></div>
           <input type="range" min="0" max="110" value="25" id="scrub" aria-label="Replay time relative to push">
         </div>
         <button id="speed" aria-label="Playback speed, 0.5 times" title="Change playback speed">0.5×</button>
       </div>
+      <div id="settings" class="lab-only">
+        <div>
+          <span>Force type</span>
+          <div id="type" class="switch" role="group" aria-label="Force type">
+            <button aria-pressed="false"><svg viewBox="0 0 24 20"><path d="M1 16h9l2-13 2 13h9"/></svg> Impulse</button>
+            <button aria-pressed="true"><svg viewBox="0 0 24 20"><path d="M1 16h5V5h12v11h5"/></svg> Sustained</button>
+          </div>
+        </div>
+        <div>
+          <span>Strength <small>m/s</small></span>
+          <div id="strength" class="switch" role="group" aria-label="Equivalent impulse in meters per second">
+            <button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="true">3</button><button aria-pressed="false">4</button>
+          </div>
+        </div>
+        <div id="length">
+          <span>Duration <small>s</small></span>
+          <div id="hold" class="switch" role="group" aria-label="Sustained force duration in seconds">
+            <button aria-pressed="false">0.1</button><button aria-pressed="true">0.2</button><button aria-pressed="false">0.4</button>
+          </div>
+          <div id="jump" hidden>Instant velocity jump</div>
+        </div>
+        <div>
+          <span>Direction <small id="direction-name">Forward</small></span>
+          <div id="direction" class="switch" role="group" aria-label="Push direction relative to the robot">
+            <button title="Forward" aria-label="Forward" aria-pressed="true"><svg><use href="#down"/></svg></button>
+            <button title="Right" aria-label="Right" aria-pressed="false"><svg><use href="#down"/></svg></button>
+            <button title="Backward" aria-label="Backward" aria-pressed="false"><svg><use href="#down"/></svg></button>
+            <button title="Left" aria-label="Left" aria-pressed="false"><svg><use href="#down"/></svg></button>
+          </div>
+        </div>
+        <button id="apply" class="primary"><svg><use href="#waves"/></svg><span>Apply push</span></button>
+      </div>
+      <div id="branch-row" class="lab-only">
+        <div><span>Start imagination</span>
+          <div id="branch" class="switch" role="group" aria-label="Start imagination after impact">
+            <button aria-pressed="true">At impact</button><button aria-pressed="false">+0.10 s</button><button aria-pressed="false">+0.30 s</button>
+          </div>
+        </div>
+        <span id="branch-caption"></span>
+      </div>
     </div>
     <div class="caption">
-      <span><i class="dot"></i>Push interval &nbsp; 0.00–0.20 s &nbsp; · &nbsp; 3 m/s equivalent impulse</span>
-      <span>Recorded validation trial &nbsp; / &nbsp; LAFAN1 · walk3_subject1 · Seed 6</span>
+      <span><i class="dot"></i><span id="force-readout" aria-live="polite">Sustained push · 0.20 s · 3 m/s equivalent impulse</span></span>
+      <span id="source-note">Precomputed G1 trajectories &nbsp; / &nbsp; 50 Hz</span>
     </div>
+    <details class="note lab-info">
+      <summary>How to read the two robots</summary>
+      <p>Drag either robot to choose the nearest of four push directions and four strengths. Release to apply the same setting to both policies. Drag the background to orbit, or use the controls below the robots.</p>
+      <p>An impulse changes the robot’s base velocity instantly. A sustained force acts on the torso for the selected duration. Strength is the total impulse per unit mass. For example, 3 m/s delivered over 0.20 s gives a force of 15 N per kilogram. Playback briefly holds the impulse frame. An orange arrow shows the direction of a push. A dot means toward you and a cross means away.</p>
+      <p>Both policies trained with mixed forces. The collection-only world model receives no force signal. FAI receives the new force or the remaining part of an ongoing push. A later start gives each model the simulated state and history at that moment. The cyan trace spans 32 predicted steps, or 0.64 s. If a robot has already fallen at the chosen start, its prediction is unavailable. The policy chooses its own actions during imagination.</p>
+      <p>The force lab replays 64 precomputed force conditions on one LAFAN1 walk. Both policies and their world models use training seed 6. These CPU simulations can differ slightly from the original GPU replay. The paper replay preserves the original validation trial. These individual examples are separate from the aggregate results below.</p>
+    </details>
     <noscript>The left robot falls and the right robot recovers. Enable JavaScript to control the replay and explore the measurements.</noscript>
   </section>
 
@@ -192,7 +251,7 @@
       <dt>Equivalent impulse</dt><dd>Total momentum delivered per unit robot mass. A 3 m/s equivalent impulse over 0.2 s means a constant external force of 15 N per kilogram.</dd>
     </dl>
     <h3>About the visuals</h3>
-    <p>The cover is a concept illustration. The synchronized replay uses recorded simulator poses from a selected validation example. Each camera follows its robot. The example reproduces the fall and recovery outcomes, while exact timings can vary across replays. The method plots come from separate simulator and world-model trajectories on a training motion.</p>
+    <p>The cover is a concept illustration. The force lab shows precomputed simulations and model predictions. The paper replay uses recorded simulator poses from a selected validation example. Each camera follows its robot. The example reproduces the fall and recovery outcomes, while exact timings can vary across replays. The method plots come from separate simulator and world-model trajectories on a training motion.</p>
     <p><a href="replay/G1-NOTICES.txt" target="_blank" rel="noopener">Robot model credits and licenses</a></p>
   </article>
 </dialog>

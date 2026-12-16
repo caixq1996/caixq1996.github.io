@@ -1,6 +1,6 @@
 import { cells, scores, notes } from './data.js';
 import { traces } from './method/traces.js';
-import { replay } from './player.js';
+import { replay } from './player.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => Array.from(document.querySelectorAll(selector));

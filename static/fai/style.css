@@ -407,3 +407,128 @@ dialog a{text-decoration:underline;text-underline-offset:4px}
 @media(min-width:711px) and (max-width:778px){
   .actions a{padding:0 11px;font-size:13px}
 }
+
+/* Interactive force controls */
+#player{--cyan:#5ee4ff;--pad:clamp(14px,1.5vw,26px)}
+#replay .intro{align-items:center}
+#replay .intro p{width:auto;max-width:32em}
+#replay .intro h2{flex:none}
+#player .playerhead{padding-inline:var(--pad);gap:12px;height:66px}
+.right-tools,#branch-row,#branch-row>div,#settings>div>span{display:flex;align-items:center}
+.right-tools{grid-column:3;justify-self:end;gap:12px}
+#player .switch{gap:2px;padding:3px}
+#source{justify-self:start}
+#player .switch button{font-size:14px;min-height:34px;gap:6px;padding:0 clamp(8px,1vw,18px);white-space:nowrap}
+#source button[aria-pressed=true]{color:#fff}
+#layer button i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#dadde5}
+#layer button:nth-child(2) i{background:linear-gradient(120deg,#eee 50%,var(--cyan) 50%)}
+#layer button:last-child i{background:var(--cyan)}
+#player .switch#layer button[aria-pressed=true]:not(:first-child),#player #branch button[aria-pressed=true]{background:#1b424d;color:#8cebff}
+#player .transport{padding:12px var(--pad)}
+#player #stage{height:clamp(330px,min(29vw,48svh),510px)}
+#player #cue{font-size:12px;bottom:11px;white-space:nowrap}
+.push-target{position:absolute;touch-action:none;border-radius:12%;cursor:crosshair}
+#player .stage-label>span:before{background:#dedfe4}
+#player .stage-label small.prediction{color:var(--cyan)}
+#player .track em{position:absolute;top:10px;height:3px;border-radius:4px;background:var(--cyan);left:var(--start);width:var(--window)}
+#player .track b{min-width:3px}
+#settings{display:grid;grid-template-columns:1.32fr 1fr 1fr 1fr 1fr;align-items:end;gap:clamp(12px,1.5vw,30px);padding:16px var(--pad) 20px;border-top:1px solid var(--rule);background:#191a1c}
+#settings>div>span{justify-content:space-between;gap:4px;color:#dbdde1;font-weight:500;font-size:14px;margin-bottom:9px}
+#settings small{font-size:13px;font-weight:400;color:var(--muted)}
+#player #settings .switch button{flex:1;padding:0 6px}
+#settings .switch button[aria-pressed=true]{background:#eee;color:#101112}
+#settings #type button[aria-pressed=true]{background:#543023;color:#ff956e}
+#direction button:nth-child(1) svg{transform:rotate(180deg)}
+#direction button:nth-child(2) svg{transform:rotate(-90deg)}
+#direction button:nth-child(4) svg{transform:rotate(90deg)}
+#direction svg{width:17px}
+#type svg{width:21px}
+#jump{display:flex;align-items:center;justify-content:center;font-size:14px;height:40px;color:#bebfc2;background:#ffffff08;border-radius:8px}
+#apply{font-size:16px;font-weight:600;gap:9px;border-radius:8px;min-height:43px}
+#apply svg{width:26px}
+#branch-row{justify-content:space-between;gap:20px;padding:12px var(--pad);font-size:14px;color:#e8e9ee;border-top:1px solid var(--rule)}
+#branch-row>div{gap:16px;white-space:nowrap}
+#branch-caption{color:var(--cyan);font-size:14px;text-align:right}
+#player button:disabled{opacity:.42;cursor:not-allowed}
+#player.paper .lab-only,#player.paper .track em{display:none}
+#player .height{font-size:12px}
+#player .height svg{width:126px;height:41px}
+#player .height svg{color:#d7dee8}
+#player .height svg .forecast{stroke:var(--cyan)}
+#player .height .forecast{color:var(--cyan)}
+.lab-info{margin-top:36px}
+.lab-info p+p{margin-top:-14px}
+#player.expanded{overflow-y:auto}
+#player.expanded #stage{height:auto;min-height:220px}
+#player.expanded>:not(#stage){flex-shrink:0}
+@media(max-width:1120px){
+  #player .switch button{font-size:13px;padding:0 9px}
+  #settings{gap:12px}
+  #type svg{display:none}
+  #apply{font-size:14px}
+  #player #settings .switch button{padding:0 5px}
+  #jump{font-size:12px}
+  #branch-caption{font-size:13px}
+  #player .playerhead{gap:6px}
+  .right-tools{gap:5px}
+}
+@media(max-width:950px){
+  #replay .intro{display:block}
+  #replay .intro p{margin-top:20px;max-width:42em}
+  #settings{grid-template-columns:1.1fr .9fr 1fr 1fr;gap:16px}
+  #apply{grid-column:1/-1;min-height:40px}
+  #player #mode button{padding:0 8px}
+  #player .switch button{font-size:12px;padding:0 7px}
+  #player .height svg{width:92px;height:30px}
+  #branch-row>div{gap:10px}
+  #branch-row,#branch-caption{font-size:13px}
+}
+@media(max-width:815px){
+  #player .playerhead{height:auto;grid-template-columns:1fr auto;padding:9px 12px;gap:8px}
+  .right-tools{grid-column:2;grid-row:1}
+  #layer{grid-column:1/-1;grid-row:2}
+  #layer button{flex:1}
+  #player #original-label{display:none}
+  #settings{grid-template-columns:1fr 1fr;gap:11px 16px;padding-block:12px}
+  #settings>div>span{margin-bottom:5px;font-size:13px}
+  #settings small{font-size:12px}
+  #type svg{display:block;width:15px}
+  #player #branch-row{flex-wrap:wrap;gap:10px}
+  #branch-row>div{width:100%;justify-content:space-between}
+  #branch-caption{width:100%;text-align:left}
+  #player .transport{padding-block:8px}
+  #player #stage{height:clamp(252px,58vw,350px)}
+  #player #cue{bottom:8px;font-size:11px}
+  #replay .intro{margin-bottom:26px}
+}
+@media(max-width:560px){
+  #player{margin-inline:-3vw;--pad:12px}
+  #player .playerhead{padding:9px 10px}
+  #player #mode button{padding:0 6px}
+  #player .switch button{padding:0 6px;font-size:12px;gap:4px;min-height:31px}
+  #player #settings button{font-size:13px}
+  #type svg,#layer i{display:none}
+  #settings{gap:11px}
+  #player #settings .switch button{padding:0 3px}
+  #branch-row>div{gap:6px}
+  #branch-row,#branch-caption{font-size:12px}
+  #jump{height:37px;font-size:11px}
+  #player #settings #apply{font-size:15px}
+  #player.expanded{margin-inline:0}
+  #player .height svg{width:88px}
+}
+@media(max-width:395px){
+  #player #source button,#player #mode button{padding:0 4px;font-size:11px}
+  #player #settings .switch button{font-size:12px}
+  #player #branch button{font-size:11px;padding:0 4px}
+  #branch-row>div>span{max-width:78px;white-space:normal}
+  #player .right-tools{gap:1px}
+  #player .playerhead{gap:5px;padding-inline:7px}
+  #player .switch button{font-size:11px;padding:0 4px}
+  #player #fullscreen{width:27px}
+  #direction-name{display:none}
+  #player #cue{font-size:10px}
+}
+@media(max-width:950px) and (max-height:580px){
+  #player.expanded #stage{min-height:55dvh}
+}

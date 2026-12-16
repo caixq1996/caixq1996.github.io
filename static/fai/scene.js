@@ -62,14 +62,10 @@ function floor(scene) {
   });
 }
 
-export async function buildScene(canvas,context,stage,orbit) {
-  const [spec, geometry, buffer] = await Promise.all(['meshes.json','meshes.bin','poses.bin'].map(data));
-  const poses = new Float32Array(buffer);
-  const frames = 111;
-  if (poses.length !== 2 * frames * spec.length * 7) throw new Error('Incomplete replay');
+async function webGL(canvas,context) {
+  const [spec, geometry] = await Promise.all(['meshes.json','meshes.bin'].map(data));
   const renderer = new T.WebGLRenderer({canvas,context,alpha:true,antialias:true});
   renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));
-  renderer.setScissorTest(true);
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(26,1,.01,26);
   camera.up.set(0,0,1);
@@ -85,110 +81,242 @@ export async function buildScene(canvas,context,stage,orbit) {
   scene.add(new T.AmbientLight(0xffffff,.62));
   const parts = robotParts(spec,geometry,scene);
   const contacts = floor(scene);
-  const torso = parts.find(p => p.name==='torso_link');
-  const dirs = [vector(70.80,-495.08,0).normalize(),vector(102.32,-489.54,0).normalize()];
+
+  // Render the predicted body at its own world coordinates. A translucent
+  // Fresnel rim keeps the simulated body visible even when the two overlap.
+  const glow = new T.MeshStandardMaterial({color:0x169ec7,emissive:0x064566,
+    roughness:.55,transparent:true,depthTest:false,depthWrite:false});
+  glow.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float rim = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.2);
+      float scan = smoothstep(.65, 1., sin(gl_FragCoord.y * 1.57));
+      outgoingLight = vec3(0.005, 0.38, 0.64) * (0.58 + abs(normal.y)*.8)
+        + vec3(.14, .85, 1.) * (rim * 1.3 + scan * .27);
+      diffuseColor.a = min(1., opacity + .45 * rim + scan * .13);
+      #include <opaque_fragment>
+    `);
+  };
+  const ghost = parts.map(part => {
+    const mesh = new T.Mesh(part.geometry,glow);
+    mesh.renderOrder = 2;
+    scene.add(mesh);
+    return mesh;
+  });
   const arrow = new T.Group();
-  const orange = new T.MeshBasicMaterial({color:0xff5621});
-  const shaft = new T.Mesh(new T.CylinderGeometry(.013,.013,.32,12),orange);
-  const tip = new T.Mesh(new T.ConeGeometry(.052,.115,18),orange);
-  shaft.position.y = -.275;
-  tip.position.y = -.0575;
+  const orange = new T.MeshBasicMaterial({color:0xff602b,transparent:true,depthTest:false});
+  const shaft = new T.Mesh(new T.CylinderGeometry(.014,.014,.32,12),orange);
+  const tip = new T.Mesh(new T.ConeGeometry(.053,.115,18),orange);
+  shaft.position.y=-.275;
+  tip.position.y=-.0575;
+  shaft.renderOrder=tip.renderOrder=4;
+  arrow.renderOrder=4;
   arrow.add(tip,shaft);
   scene.add(arrow);
   const axis = vector(0,1,0);
-  // The pelvis position is the floating-base origin. Plot the same time and
-  // height scales for both policies so the two traces can be read together.
-  const charts = [...stage.querySelectorAll('.height')].map((el,side) => {
-    const z = Array.from({length:frames},(_,i) => poses[((side*frames+i)*spec.length)*7+2]);
-    const path = 'M'+z.map((v,i) => i+','+(34-32*v).toFixed(2)).join(' L');
-    el.hidden = false;
-    el.innerHTML = 'Hip height &nbsp;<b></b><svg viewBox="-2 0 114 35" aria-hidden="true">' +
-      '<path opacity=".24" d="'+path+'"/><path d="'+path+'"/>' +
-      '<circle r="2.5" fill="currentColor"/></svg>';
-    return n => {
-      const x = n, y = 34-32*z[n];
-      el.querySelector('b').textContent = z[n].toFixed(2)+' m';
-      el.querySelector('path+path').setAttribute('d','M'+z.slice(0,n+1).map((v,i) => i+','+(34-32*v).toFixed(2)).join(' L'));
-      el.querySelector('circle').setAttribute('transform','translate('+x+' '+y+')');
-    };
+  // End-on arrows collapse to a point. Use a ring with a dot (toward
+  // the camera) or a cross (away) when the arrow is nearly axial.
+  const endMarkers=[false,true].map(toward => {
+    const texture=document.createElement('canvas');
+    texture.width=texture.height=128;
+    const ctx=texture.getContext('2d');
+    ctx.lineWidth=12;
+    ctx.strokeStyle=ctx.fillStyle='#ff602b';
+    ctx.beginPath(); ctx.arc(64,64,54,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath();
+    if (toward) { ctx.arc(64,64,17,0,Math.PI*2); ctx.fill(); }
+    else { ctx.moveTo(41,41); ctx.lineTo(87,87); ctx.moveTo(41,87); ctx.lineTo(87,41); ctx.stroke(); }
+    const map=new T.CanvasTexture(texture);
+    map.colorSpace=T.SRGBColorSpace;
+    const icon=new T.Mesh(new T.PlaneGeometry(.16,.16),new T.MeshBasicMaterial({
+      map,transparent:true,depthTest:false,depthWrite:false
+    }));
+    icon.renderOrder=5;
+    scene.add(icon);
+    return icon;
   });
 
-  let azimuth = Math.PI + .14, elevation = .135, w, h, frame, stacked;
-  function draw(n) {
-    frame = n;
-    if (!w || !h) return;
-    const aspect = camera.aspect;
-    const radius = 4.1 * Math.max(1,.81/aspect);
-    for (let side=0;side<2;side++) {
-      charts[side](n);
-      let offset = (side*frames+n)*parts.length*7;
-      for (const part of parts) {
-        part.position.fromArray(poses,offset);
-        part.quaternion.fromArray(poses,offset+3);
-        offset += 7;
-      }
-      arrow.visible = n>=20 && n<30;
-      if (arrow.visible) {
-        arrow.position.set(-.07,0,.15).applyQuaternion(torso.quaternion).add(torso.position);
-        arrow.quaternion.setFromUnitVectors(axis,dirs[side]);
+  function position(meshes,pose,visible) {
+    meshes.forEach((part,i) => {
+      part.visible=visible;
+      if (!visible) return;
+      part.position.fromArray(pose,i*7);
+      part.quaternion.fromArray(pose,i*7+3);
+    });
+  }
+  renderer.setScissorTest(true);
+  return {
+    resize(w,h) { renderer.setSize(w,h,false); },
+    panel(x,y,w,h,state) {
+      const {sim,imag,layer,dir,forceScale,instant,azimuth,elevation}=state;
+      const overlay=layer==='both' && !!imag;
+      const imagined=layer==='imag' && !!imag;
+      glow.opacity=overlay ? .29 : .78;
+      position(parts,sim,!imagined);
+      position(ghost,imag,!!imag);
+      const body=imagined ? ghost : parts;
+      arrow.visible=state.arrow;
+      if (state.arrow) {
+        const origin=instant ? body[0] : body[16];
+        const direction=vector(...dir).normalize();
+        arrow.position.set(0,0,instant ? -.04 : .15).applyQuaternion(origin.quaternion)
+          .add(origin.position).addScaledVector(direction,-.091);
+        arrow.quaternion.setFromUnitVectors(axis,direction);
+        shaft.scale.y=forceScale;
+        shaft.position.y=-.115-.16*forceScale;
       }
       for (const {id,contact} of contacts) {
-        const p = parts[id].position;
+        const p=body[id].position;
         contact.position.set(p.x,p.y,.001);
-        const size = (id === 0 ? .64 : .41) + p.z*.65;
+        const size=(id===0 ? .64 : .41) + p.z*.65;
         contact.scale.set(size,size,1);
-        contact.material.opacity = clamp(1.05-p.z*1.5,id === 0 ? .33 : 0,.9);
+        contact.material.opacity=clamp(1.05-p.z*1.5,id===0 ? .33 : 0,.9);
       }
-      const target = parts[0].position.clone();
-      target.z = .69;
-      camera.position.set(Math.cos(azimuth)*Math.cos(elevation),
-        Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation)).multiplyScalar(radius).add(target);
+      const target=body[0].position.clone();
+      const gaze=vector(Math.cos(azimuth)*Math.cos(elevation),
+        Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation));
+      const aspect=w/h;
+      let radius=4.18*Math.max(1,.81/aspect);
+      if (overlay || state.follow) {
+        const gap=overlay ? vector().subVectors(ghost[0].position,target) : vector(...state.follow,0);
+        target.addScaledVector(gap,.5);
+        const sideways=Math.abs(gap.y*Math.cos(azimuth)-gap.x*Math.sin(azimuth));
+        const depth=Math.abs(gaze.dot(gap));
+        radius=Math.max(radius, (1.53+sideways)/(aspect*.46)) + depth*.5;
+      }
+      target.z=.69;
+      camera.position.copy(gaze).multiplyScalar(radius).add(target);
       camera.lookAt(target);
-      const viewport = stacked ? [0,(1-side)*h/2,w,h/2] : [side*w/2,0,w/2,h];
-      renderer.setViewport(...viewport);
-      renderer.setScissor(...viewport);
+      endMarkers.forEach(icon => icon.visible=false);
+      if (arrow.visible) {
+        const facing=gaze.dot(vector(...dir));
+        if (Math.abs(facing)>.955) {
+          arrow.visible=false;
+          const icon=endMarkers[Number(facing>0)];
+          icon.visible=true;
+          icon.position.copy(arrow.position);
+          icon.quaternion.copy(camera.quaternion);
+        }
+      }
+      camera.aspect=aspect;
+      camera.updateProjectionMatrix();
+      const bottom=canvas.clientHeight-y-h;
+      renderer.setViewport(x,bottom,w,h);
+      renderer.setScissor(x,bottom,w,h);
       renderer.render(scene,camera);
+      // Enclose both moving silhouettes, leaving the floor free for orbiting.
+      const anchors=[];
+      for (const parts of overlay ? [body,ghost] : [body]) {
+        for (const i of [0,7,13,16,26,34]) anchors.push(parts[i].position.clone().project(camera));
+        anchors.push(vector(0,0,.5).applyQuaternion(parts[18].quaternion).add(parts[18].position).project(camera));
+      }
+      const xs=anchors.map(a => w*(a.x+1)/2), ys=anchors.map(a => h*(1-a.y)/2);
+      const margin=Math.max(20,h*.08);
+      return [Math.min(...xs)-margin, Math.min(...ys)-margin, Math.max(...xs)+margin, Math.max(...ys)+margin];
     }
+  };
+}
+
+async function planar(canvas) {
+  const { drawFlat }=await import('./flat.js');
+  const ctx=canvas.getContext('2d');
+  return {
+    resize(w,h) {
+      const ratio=Math.min(2,devicePixelRatio);
+      canvas.width=w*ratio;
+      canvas.height=h*ratio;
+      ctx.scale(ratio,ratio);
+    },
+    panel(x,y,w,h,state) {
+      ctx.save();
+      ctx.translate(x,y);
+      drawFlat(ctx,w,h,state);
+      ctx.restore();
+    }
+  };
+}
+
+export async function buildScene(stage,orbit) {
+  let canvas=document.createElement('canvas');
+  const context=canvas.getContext('webgl2',{antialias:true,alpha:true});
+  let renderer, w, h, stacked, states;
+  let azimuth=Math.PI+.17, elevation=.145;
+  if (context) {
+    try { renderer=await webGL(canvas,context); }
+    catch (error) { console.warn('Using the 2D renderer.',error); }
+  }
+  if (!renderer) {
+    canvas=document.createElement('canvas');
+    renderer=await planar(canvas);
+  }
+  const targets=[...stage.querySelectorAll('.push-target')];
+  function redraw() {
+    if (!states || !w || !h) return;
+    states.forEach((state,side) => {
+      const viewport=stacked ? [0,side*h/2,w,h/2] : [side*w/2,0,w/2,h];
+      const bounds=renderer.panel(...viewport,{...state,azimuth,elevation});
+      const [x,y,width,height]=viewport;
+      const [left,top,right,bottom]=bounds || [width*.2,height*.15,width*.8,height*.85];
+      const target=targets[side];
+      const l=Math.max(0,left), t=Math.max(0,top);
+      target.style.left=(x+l)+'px';
+      target.style.top=(y+t)+'px';
+      target.style.width=(Math.min(width,right)-l)+'px';
+      target.style.height=(Math.min(height,bottom)-t)+'px';
+    });
   }
   function resize() {
-    w = stage.clientWidth;
-    h = stage.clientHeight;
-    renderer.setSize(w,h,false);
-    stacked = w < h * 1.06;
+    w=stage.clientWidth;
+    h=stage.clientHeight;
+    stacked=w<h*1.06;
     stage.classList.toggle('stack',stacked);
-    camera.aspect = stacked ? 2*w / h : w / (2*h);
-    camera.updateProjectionMatrix();
-    draw(frame ?? 25);
+    renderer.resize(w,h);
+    redraw();
   }
-  new ResizeObserver(resize).observe(stage);
-  resize();
-
-  canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label','Synchronized robots. Use arrow keys to rotate the camera and space to play or pause.');
   function rotate(horizontal,vertical) {
     orbit();
-    azimuth += horizontal;
-    elevation = clamp(elevation+vertical,.016,1.18);
-    draw(frame);
+    azimuth+=horizontal;
+    elevation=clamp(elevation+vertical,.016,1.18);
+    redraw();
   }
-  let drag;
-  canvas.onpointerdown = e => {
-    drag = {x:e.clientX, y:e.clientY};
-    canvas.setPointerCapture(e.pointerId);
+  function attach() {
+    stage.prepend(canvas);
+    canvas.tabIndex=0;
+    canvas.setAttribute('aria-label','Synchronized robots. Arrow keys rotate the camera. Space plays or pauses.');
+    let drag;
+    canvas.onpointerdown=e => {
+      drag={x:e.clientX,y:e.clientY};
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove=e => {
+      if (!drag) return;
+      rotate((drag.x-e.clientX)*.012,(e.clientY-drag.y)*.007);
+      drag={x:e.clientX,y:e.clientY};
+    };
+    canvas.onlostpointercapture=() => { drag=null; };
+    canvas.onkeydown=e => {
+      const delta={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];
+      if (delta) { e.preventDefault(); rotate(...delta); }
+    };
+    resize();
+  }
+  if (context && canvas===context.canvas) {
+    canvas.addEventListener('webglcontextlost',async () => {
+      const next=document.createElement('canvas');
+      renderer=await planar(next);
+      canvas.remove();
+      canvas=next;
+      attach();
+    },{once:true});
+  }
+  attach();
+  new ResizeObserver(resize).observe(stage);
+  return {
+    draw(pair) { states=pair; redraw(); },
+    azimuth:() => azimuth,
+    view(index) {
+      azimuth=[Math.PI+.17,Math.PI+.93,Math.PI*1.5+.17][index];
+      elevation=[.145,.23,.13][index];
+      redraw();
+    }
   };
-  canvas.onpointermove = e => {
-    if (!drag) return;
-    rotate((drag.x-e.clientX)*.012,(e.clientY-drag.y)*.007);
-    drag = {x:e.clientX,y:e.clientY};
-  };
-  canvas.onlostpointercapture = () => { drag = null; };
-  canvas.onkeydown = e => {
-    const delta = {ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];
-    if (delta) { e.preventDefault(); rotate(...delta); }
-  };
-  return { draw, view(index) {
-    azimuth = [Math.PI+.14,Math.PI+.93,Math.PI*1.5+.17][index];
-    elevation = [.135,.23,.13][index];
-    draw(frame);
-  }};
 }
