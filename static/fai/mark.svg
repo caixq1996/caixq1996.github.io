@@ -1,5 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">
-<defs><linearGradient id="jade" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#003633"/><stop offset=".66" stop-color="#008b78"/><stop offset="1" stop-color="#63ddbe"/></linearGradient></defs>
-<path fill="url(#jade)" d="M53 31C43 54 3 53 11 30c3-10 24-27 40-15C39-5 4 7 2 31 0 58 45 63 53 31Z"/>
-<path fill="url(#jade)" d="M5 30C19 15 42 7 44 20c2 10-14 19-27 19C40 46 60 27 52 15 45 5 18 10 5 30Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Force-Aware Imagination</title>
+  <defs>
+    <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="15" y1="57" x2="48" y2="4">
+      <stop stop-color="#004940"/>
+      <stop offset=".5" stop-color="#008674"/>
+      <stop offset="1" stop-color="#50d5b4"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#jade)">
+    <path d="M11 16C16 6 30 1 41 4C58 8 66 27 59 43C53 59 34 66 18 58C3 51-3 31 12 17C4 30 10 45 22 50C35 56 51 49 54 35C58 20 47 7 33 7C24 6 16 10 11 16Z"/>
+    <path d="M11 21C6 35 16 48 29 49C40 51 51 43 53 32C53 45 41 54 29 53C14 51 4 35 11 21Z"/>
+    <path d="M16 10C25 0 45-2 57 15C45 2 29 1 16 10Z" opacity=".82"/>
+    <path d="M3 27C1 42 11 58 29 61C12 61-2 45 3 27Z" opacity=".66"/>
+  </g>
 </svg>
