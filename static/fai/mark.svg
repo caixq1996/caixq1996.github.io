@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40"><path fill="#ff592c" d="M13 3h35l-4 8H9zm-5 11h29l-4 8H4zM3 25h13l-5 11H0z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56">
+<defs><linearGradient id="jade" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#003633"/><stop offset=".66" stop-color="#008b78"/><stop offset="1" stop-color="#63ddbe"/></linearGradient></defs>
+<path fill="url(#jade)" d="M53 31C43 54 3 53 11 30c3-10 24-27 40-15C39-5 4 7 2 31 0 58 45 63 53 31Z"/>
+<path fill="url(#jade)" d="M5 30C19 15 42 7 44 20c2 10-14 19-27 19C40 46 60 27 52 15 45 5 18 10 5 30Z"/>
+</svg>

@@ -1,5 +1,5 @@
 // Unitree G1 29-DoF, revision 1.0. Body offsets and hinge axes from mjlab
-// g1.xml, in replay/meshes.json order. See replay/G1-NOTICES.txt.
+// g1.xml, in model/meshes.json order. See model/G1-NOTICES.txt.
 // [parent mesh, qpos index (-1 = rigid), axis (0/1/2 = X/Y/Z), xyz, optional wxyz]
 const links = [
   [-1, 0, 0, 0, 0, 0], // pelvis

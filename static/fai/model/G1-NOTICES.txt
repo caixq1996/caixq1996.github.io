@@ -1,10 +1,11 @@
 Unitree G1 model credits
 
-The interactive replay uses the G1 model from mjlab 1.6.0 by The MjLab
+The interactive demo uses the G1 model from mjlab 1.6.0 by The MjLab
 Developers. Its 35 source meshes are identical to the Unitree Robotics G1
 assets distributed by Unitree ROS and MuJoCo Menagerie. This visualization
 simplifies the geometry, recalculates normals, and converts the meshes to
-indexed binary buffers. The motion comes from recorded simulator poses.
+indexed binary buffers. The renderer adds a decorative face shield.
+Motion is simulated locally in MuJoCo.
 
 Model description
 https://github.com/mujocolab/mjlab/tree/8bb2bc9e187797689ec82c78c35019afd2fd0376/src/mjlab/asset_zoo/robots/unitree_g1

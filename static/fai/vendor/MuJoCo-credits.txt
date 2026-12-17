@@ -1,0 +1,17 @@
+MuJoCo 4.1.0 — Google DeepMind
+Physics engine © 2021 DeepMind Technologies Limited
+WebAssembly bindings © 2025 DeepMind Technologies Limited
+
+The local files mujoco.js and mujoco.wasm use the single-threaded
+build distributed in the official @mujoco/mujoco 4.1.0 package.
+An empty line in mujoco.js was replaced with a comment.
+https://www.npmjs.com/package/@mujoco/mujoco/v/4.1.0
+https://github.com/google-deepmind/mujoco/tree/4.1.0/wasm
+
+The Apache License 2.0 is included in MuJoCo-LICENSE.txt.
+MuJoCo-THIRD-PARTY.txt contains the upstream release's third-party notices.
+Some components referenced by the release are omitted from the web build.
+
+The physics scene adapts mjlab's Unitree G1 model. It omits visual assets
+and sensors and adds the study's servo gains, torque limits and ground contacts.
+See the project’s model/G1-NOTICES.txt for the model sources and licenses.
